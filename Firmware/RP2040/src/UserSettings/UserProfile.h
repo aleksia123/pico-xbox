@@ -6,10 +6,14 @@
 #include "UserSettings/JoystickSettings.h"
 #include "UserSettings/TriggerSettings.h"   
 
+// Bump whenever the persisted layout changes so stale NVS / web-app blobs are rejected.
+static constexpr uint8_t PROFILE_VERSION = 3;
+
 #pragma pack(push, 1)
 struct UserProfile
 {
     uint8_t id;
+    uint8_t profile_version;
 
     JoystickSettingsRaw joystick_settings_l;
     JoystickSettingsRaw joystick_settings_r;
@@ -49,7 +53,7 @@ struct UserProfile
 
     UserProfile();
 };
-static_assert(sizeof(UserProfile) == 190, "UserProfile struct size mismatch");
+static_assert(sizeof(UserProfile) == 199, "UserProfile struct size mismatch");
 #pragma pack(pop)
 
 #endif // _USER_PROFILE_H_

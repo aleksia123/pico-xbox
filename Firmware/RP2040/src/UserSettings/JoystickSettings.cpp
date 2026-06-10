@@ -17,7 +17,8 @@ bool JoystickSettings::is_same(const JoystickSettingsRaw& raw) const
             curve == Fix16(raw.curve) &&
             uncap_radius == raw.uncap_radius &&
             invert_y == raw.invert_y &&
-            invert_x == raw.invert_x;
+            invert_x == raw.invert_x &&
+            anti_shake == Fix16(raw.anti_shake);
 }
 
 void JoystickSettings::set_from_raw(const JoystickSettingsRaw& raw)
@@ -29,7 +30,7 @@ void JoystickSettings::set_from_raw(const JoystickSettingsRaw& raw)
     anti_dz_square = Fix16(raw.anti_dz_square);
     anti_dz_square_y_scale = Fix16(raw.anti_dz_square_y_scale);
     anti_dz_angular = Fix16(raw.anti_dz_angular);
-    anti_dz_outer = Fix16(raw.anti_dz_outer);
+    anti_dz_outer = Fix16(raw.anti_dz_outer);git commit -m "My changes"
     axis_restrict = Fix16(raw.axis_restrict);
     angle_restrict = Fix16(raw.angle_restrict);
     diag_scale_min = Fix16(raw.diag_scale_min);
@@ -38,4 +39,5 @@ void JoystickSettings::set_from_raw(const JoystickSettingsRaw& raw)
     uncap_radius = raw.uncap_radius;
     invert_y = raw.invert_y;
     invert_x = raw.invert_x;
+    anti_shake = Fix16(raw.anti_shake);
 }

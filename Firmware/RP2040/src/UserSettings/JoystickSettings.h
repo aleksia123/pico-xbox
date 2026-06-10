@@ -31,6 +31,10 @@ struct JoystickSettings
     bool invert_y{false};
     bool invert_x{false};
 
+    // Signed jitter filter. >0 = hysteresis dead-band (suppress shake, eats range);
+    // <0 = anti-dead-band micro-boost (fine movements register). 0 = off.
+    Fix16 anti_shake{Fix16(0.0f)};
+
     bool is_same(const JoystickSettingsRaw& raw) const;
     void set_from_raw(const JoystickSettingsRaw& raw);
 };
@@ -59,8 +63,10 @@ struct JoystickSettingsRaw
     uint8_t uncap_radius{true};
     uint8_t invert_y{false};
     uint8_t invert_x{false};
+
+    fix16_t anti_shake{fix16_from_int(0)};   
 };
-static_assert(sizeof(JoystickSettingsRaw) == 55, "JoystickSettingsRaw is an unexpected size");
+static_assert(sizeof(JoystickSettingsRaw) == 59, "JoystickSettingsRaw is an unexpected size");
 #pragma pack(pop)
 
 #endif // _JOYSTICK_SETTINGS_H_

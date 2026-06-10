@@ -258,9 +258,9 @@ UserProfile UserSettings::get_profile_by_id(const uint8_t profile_id)
     UserProfile profile;
     nvs_tool_.read(PROFILE_KEY(profile_id), &profile, sizeof(UserProfile));
 
-    if (profile.id != profile_id)
+    if (profile.id != profile_id || profile.profile_version != PROFILE_VERSION)
     {
-        OGXM_LOG("Profile read failed, returning default profile\n");
+        OGXM_LOG("Profile read failed or stale layout version, returning default profile\n");
         return UserProfile();
     }
     return profile;

@@ -6,6 +6,7 @@
 UserProfile::UserProfile()
 {
     id = 1;
+    profile_version = PROFILE_VERSION;
 
     dpad_up = Gamepad::DPAD_UP;
     dpad_down = Gamepad::DPAD_DOWN;

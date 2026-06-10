@@ -267,10 +267,7 @@ public:
             joy_x = x;
             joy_y = y;
         }
-
-        return  joy_settings_r_en_ 
-                    ? apply_joystick_settings(joy_x, joy_y, joy_settings_r_, invert_y) 
-                    : std::make_pair(joy_x, invert_y ? Range::invert(joy_y) : joy_y);
+        return apply_joystick_settings(joy_x, joy_y, joy_settings_r_, invert_y, &fs_r_, true);
     }
 
     template <uint8_t bits = 0, typename T>
@@ -294,9 +291,7 @@ public:
             joy_y = y;
         }
 
-        return  joy_settings_l_en_ 
-                    ? apply_joystick_settings(joy_x, joy_y, joy_settings_l_, invert_y) 
-                    : std::make_pair(joy_x, invert_y ? Range::invert(joy_y) : joy_y);
+        return  apply_joystick_settings(joy_x, joy_y, joy_settings_l_, invert_y, &fs_l_, false);
     }
 
     template <uint8_t bits = 0, typename T>
@@ -364,10 +359,13 @@ private:
     TriggerSettings trig_settings_l_;
     TriggerSettings trig_settings_r_;
 
-    bool joy_settings_l_en_{false};
-    bool joy_settings_r_en_{false};
-    bool trig_settings_l_en_{false};
-    bool trig_settings_r_en_{false};
+    // bool joy_settings_l_en_{false};
+    // bool joy_settings_r_en_{false};
+    // bool trig_settings_l_en_{false};
+    // bool trig_settings_r_en_{false};
+
+    JoystickSettings joy_settings_l_;
+    JoystickSettings joy_settings_r_;
 
     void set_profile_settings(const UserProfile& profile)
     {
@@ -447,7 +445,8 @@ private:
         int16_t gp_joy_x, 
         int16_t gp_joy_y, 
         const JoystickSettings& set,
-        bool invert_y)
+        bool invert_y,
+        StickFilterState* fs = nullptr)
     {
         static const Fix16 
             FIX_0(0.0f),
@@ -464,6 +463,22 @@ private:
 
         Fix16 x = (set.invert_x ? Fix16(Range::invert(gp_joy_x)) : Fix16(gp_joy_x)) / Range::MAX<int16_t>;
         Fix16 y = ((set.invert_y ^ invert_y) ? Fix16(Range::invert(gp_joy_y)) : Fix16(gp_joy_y)) / Range::MAX<int16_t>;
+
+
+        if (fs != nullptr)
+        {
+            static const Fix16 DITHER_AMP(0.2f);
+            static const Fix16 REST_THRESH(0.06f);
+            const Fix16 raw_mag = fix16::sqrt(fix16::sq(x) + fix16::sq(y));
+            if (raw_mag >= REST_THRESH)
+            {
+                fs->tick++;
+                const Fix16 dx = (fs->tick & 32u) ? DITHER_AMP : (Fix16(0.0f) - DITHER_AMP);
+                const Fix16 dy = (fs->tick & 16u) ? DITHER_AMP : (Fix16(0.0f) - DITHER_AMP);
+                x = x + dx;
+                y = y + dy;
+            }
+        }
 
         const Fix16 abs_x = fix16::abs(x);
         const Fix16 abs_y = fix16::abs(y);

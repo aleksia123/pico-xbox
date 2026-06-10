@@ -19,6 +19,7 @@ static const HardwareID DINPUT_IDS[] =
     {0x146B, 0x0902}, // BigBen Interactive Wired Mini PS3 Game Controller
     {0x2563, 0x0575}, // SHANWAN 2In1 USB Joystick
     {0x046D, 0xC218} // Logitech RumblePad 2
+    {0x413D, 0x2104}, // BigBig Won Rainbow
 };
 
 static const HardwareID PS3_IDS[] =
